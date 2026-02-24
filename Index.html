@@ -16,25 +16,221 @@ font-family:'Segoe UI',cursive;
 background: linear-gradient(-45deg,#ffd6e0,#ffe5ec,#e2f0ff,#f3d9fa);
 background-size:400% 400%;
 animation:gradient 10s ease infinite;
-color:#fff;
-text-align:center;
 overflow:hidden;
 transition:background 2s;
 }
 
+/* animated background */
 @keyframes gradient{
 0%{background-position:0% 50%;}
 50%{background-position:100% 50%;}
 100%{background-position:0% 50%;}
 }
 
-h1{font-size:30px;margin:10px;}
-#msg{font-size:22px;width:85%;min-height:120px;}
+h1{
+font-size:30px;
+margin:10px;
+color:#ffffff;
+text-shadow:0 0 10px rgba(0,0,0,0.3);
+}
 
+/* main readable message */
+#msg{
+font-size:22px;
+width:85%;
+min-height:120px;
+color:#2b2b2b;
+background:rgba(255,255,255,0.78);
+padding:15px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+}
+
+/* floating hearts */
 .heart{
 position:absolute;
 font-size:20px;
 animation:float 6s linear infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(100vh);opacity:1;}
+100%{transform:translateY(-10vh);opacity:0;}
+}
+
+.final{
+font-size:26px;
+padding:20px;
+color:#2b2b2b;
+background:rgba(255,255,255,0.88);
+border-radius:25px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* hidden message screen */
+#secret{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#000;
+color:#fff;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+font-size:28px;
+opacity:0;
+pointer-events:none;
+transition:opacity 2s;
+}
+</style>
+</head>
+
+<body>
+
+<h1>💌 Hey...</h1>
+<div id="msg"></div>
+<div id="secret"></div>
+
+<!-- romantic background music -->
+<audio id="bgMusic" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a73467.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+/* ---------- VOICE ENGINE ---------- */
+let voices=[];
+function loadVoices(){
+voices=speechSynthesis.getVoices();
+}
+speechSynthesis.onvoiceschanged=loadVoices;
+
+function speak(text){
+const speech=new SpeechSynthesisUtterance(text);
+
+const female=voices.find(v =>
+v.name.toLowerCase().includes("female") ||
+v.name.toLowerCase().includes("zira") ||
+v.name.toLowerCase().includes("samantha") ||
+v.name.toLowerCase().includes("google uk english female")
+);
+
+if(female) speech.voice=female;
+
+speech.rate=0.88;
+speech.pitch=1.15;
+speech.volume=1;
+
+speechSynthesis.cancel();
+speechSynthesis.speak(speech);
+}
+
+/* ---------- NAME FROM PRIVATE LINK ---------- */
+const urlParams=new URLSearchParams(window.location.search);
+const name=urlParams.get('n')||"you";
+
+/* ---------- MESSAGE SEQUENCE ---------- */
+const messages=[
+name+"… I know today was tiring.",
+"But you handled everything again.",
+"You always do.",
+"Right now…",
+"Someone is thinking about you.",
+"And hoping you smile a little.",
+"You are not alone today."
+];
+
+let i=0,j=0,current='';
+
+function type(){
+if(i<messages.length){
+if(j<=messages[i].length){
+current=messages[i].substring(0,j++);
+document.getElementById("msg").innerHTML=current;
+
+/* speak line when finished typing */
+if(j===messages[i].length){
+setTimeout(()=>speak(messages[i]),200);
+}
+
+setTimeout(type,45);
+}else{
+i++;j=0;
+setTimeout(type,1200);
+}
+}else{
+setTimeout(showFinal,1500);
+}
+}
+type();
+
+/* play music after first touch */
+document.addEventListener("click",()=>{
+document.getElementById("bgMusic").play();
+},{once:true});
+
+/* ---------- FINAL MESSAGE ---------- */
+function showFinal(){
+document.body.innerHTML=`
+<div class="final">
+❤️ I Miss You ❤️<br><br>
+No special day.<br>
+No special reason.<br><br>
+I just wanted to remind you...<br>
+you matter to me more than you think.
+<br><br>
+— From someone who cares 🌙
+</div>
+<div id="secret"></div>`;
+
+setTimeout(()=>{
+speak("I just wanted to remind you... you matter to me more than you think.");
+},1000);
+
+activateSecret();
+}
+
+/* floating hearts generator */
+function createHeart(){
+const h=document.createElement("div");
+h.className="heart";
+h.innerHTML="💖";
+h.style.left=Math.random()*100+"vw";
+h.style.animationDuration=(3+Math.random()*3)+"s";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),6000);
+}
+setInterval(createHeart,400);
+
+/* ---------- SECRET LONG PRESS MESSAGE ---------- */
+function activateSecret(){
+let timer;
+document.addEventListener("touchstart",()=>{timer=setTimeout(showSecret,3000);});
+document.addEventListener("touchend",()=>{clearTimeout(timer);});
+document.addEventListener("mousedown",()=>{timer=setTimeout(showSecret,3000);});
+document.addEventListener("mouseup",()=>{clearTimeout(timer);});
+}
+
+function showSecret(){
+const secret=document.getElementById("secret");
+secret.style.opacity="1";
+secret.innerHTML=`
+<div>🌙</div>
+<div style="margin-top:20px">
+I love you, ${name}.
+</div>
+<div style="font-size:16px;margin-top:20px;opacity:.7">
+(You found the hidden message)
+</div>`;
+}
+
+</script>
+
+</body>
+</html>animation:float 6s linear infinite;
 }
 
 @keyframes float{
